@@ -8,8 +8,8 @@ export default async function handler(req, res) {
   const { nom, prenom, mail, telephone, description, bienUid } = req.body;
 
   const { error } = await resend.emails.send({
-    from: "Barbiere Immo <contact@barbiere.be>",
-    to: "contact@barbiere.be",
+    from: "Barbiere Immo <info@barbiere.be>",
+    to: "info@barbiere.be",
     subject: `Nouveau message de ${nom} ${prenom}`,
     html: `
       <div style="font-family: helvetica, sans-serif; margin: 20px; font-size: 16px;">
@@ -27,7 +27,7 @@ export default async function handler(req, res) {
   if (error) return res.status(500).json({ error: error.message });
 
   await resend.emails.send({
-    from: "Barbiere Immo <contact@barbiere.be>",
+    from: "Barbiere Immo <info@barbiere.be>",
     to: mail,
     subject: "Nous avons bien reçu votre message",
     html: `
