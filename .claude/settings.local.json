@@ -5,7 +5,8 @@
       "Bash(npx start-slicemachine:*)",
       "Bash(node -e \"require\\('mapbox-gl'\\); console.log\\('OK', require\\('mapbox-gl/package.json'\\).version\\)\")",
       "Bash(npx next *)",
-      "Bash(./node_modules/.bin/next build *)"
+      "Bash(./node_modules/.bin/next build *)",
+      "Bash(sips -g pixelWidth -g pixelHeight /Volumes/PortableSSD/:vercel/barbiere-website/public/assets/agents/*.webp /Volumes/PortableSSD/:vercel/barbiere-website/public/assets/agents/*.png)"
     ]
   }
 }
