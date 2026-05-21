@@ -44,59 +44,47 @@ export default function Carousel(props) {
 
   return (
     <div className='relative w-full h-full z-10'>
-      <AiOutlineLeft
-        onClick={handlePrevSlide}
-        className={` m-auto inset-y-1/2 cursor-pointer text-[#1AD9D9] z-20 
-            absolute left-0 text-5xl
-        `}
-      />
       <div
-        className={`w-full h-[55vh] md:h-[55vh] flex overflow-hidden relative m-auto  rounded-[20px]`}
+        className={`w-full h-[55vh] md:h-[55vh] flex overflow-hidden relative m-auto rounded-[20px]`}
       >
         <Swipe
           onSwipeLeft={handleNextSlide}
           onSwipeRight={handlePrevSlide}
-          className='relative z-10 w-full h-full '
+          className='relative z-10 w-full h-full'
         >
-          {props.photo.map((item, index) => {
-            if (index === currentSlide) {
-              return (
-                <Container key={index} className='mt-10 w-full  '>
-                  {" "}
-                  <Container className='absolute top-[130px] left-20 md:left-[110vh]'>
-                    <MyImage source='/assets/LogoAgence.svg' w={300} h={400} />
-                  </Container>
-                  <Container className='  rounded-[20px]  w-full '>
-                    <Container className='hidden md:inline-flex relative   z-30 '>
-                      <MyImage
-                        source={item}
-                        w={300}
-                        h={500}
-                        objectFit='cover'
-                        className='  animate-fadeIn  rounded-[16px] transition duration-700  shadow-cardinfo '
-                      />
-                    </Container>
-                    <Container className=' inline-flex md:hidden  relative   z-30 '>
-                      <MyImage
-                        source={item}
-                        w={300}
-                        h={400}
-                        objectFit='cover'
-                        className='  rounded-[16px] transition duration-700  shadow-cardinfo '
-                      />
-                    </Container>
-                  </Container>{" "}
+          {props.photo.map((item, index) => (
+            <div
+              key={index}
+              className='absolute inset-0 transition-opacity duration-700 ease-in-out'
+              style={{ opacity: index === currentSlide ? 1 : 0 }}
+            >
+              <Container className='absolute top-[130px] left-20 md:left-[110vh] z-10'>
+                <MyImage source='/assets/LogoAgence.svg' w={300} h={400} />
+              </Container>
+              <Container className='rounded-[20px] w-full h-full'>
+                <Container className='hidden md:inline-flex relative z-30 w-full h-full'>
+                  <MyImage
+                    source={item}
+                    w={300}
+                    h={500}
+                    objectFit='cover'
+                    className='rounded-[16px] shadow-cardinfo'
+                  />
                 </Container>
-              );
-            }
-          })}
+                <Container className='inline-flex md:hidden relative z-30 w-full h-full'>
+                  <MyImage
+                    source={item}
+                    w={300}
+                    h={400}
+                    objectFit='cover'
+                    className='rounded-[16px] shadow-cardinfo'
+                  />
+                </Container>
+              </Container>
+            </div>
+          ))}
         </Swipe>
       </div>
-
-      <AiOutlineRight
-        onClick={handleNextSlide}
-        className={` m-auto  inset-y-1/2 cursor-pointer text-[#1AD9D9] z-20 absolute right-0 text-5xl`}
-      />
 
       <div className='relative flex justify-center  p-2  '>
         {props.photo.map((_, index) => {

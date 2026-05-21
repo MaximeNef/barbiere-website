@@ -1,4 +1,5 @@
 import Head from "next/head";
+import dynamic from "next/dynamic";
 import NavPage from "../../components/all/Nav-page";
 import H1 from "../../components/shared/h1";
 import Container from "../../components/shared/container";
@@ -6,7 +7,210 @@ import Carousel from "../../components/shared/carousel";
 import MyImage from "../../components/shared/myimage";
 import CardTeams from "../../components/shared/card-teams";
 
-export default function AgenceTest() {
+const ZonesActivite = dynamic(
+  () => import("../../components/agence/ZonesActivite"),
+  { ssr: false },
+);
+
+// ─── Données serveur : communes par zone ────────────────────────────────────
+
+const ZONE_COMMUNES = {
+  vervietoise: [
+    "Aubel",
+    "Baelen",
+    "Dison",
+    "Herve",
+    "Jalhay",
+    "Lierneux",
+    "Limburg",
+    "Malmedy",
+    "Olne",
+    "Pepinster",
+    "Plombières",
+    "Spa",
+    "Stavelot",
+    "Stoumont",
+    "Theux",
+    "Trois-Ponts",
+    "Verviers",
+    "Weismes",
+    "Welkenraedt",
+    "Amel",
+    "Büllingen",
+    "Butgenbach",
+    "Eupen",
+    "Kelmis",
+    "Lontzen",
+    "Raeren",
+    "Sankt Vith",
+    "Ferrières",
+    "Aywaille",
+    "Sprimont",
+    "Chaudfontaine",
+    "fléron",
+    "soumagne",
+    "dalhem",
+    "Thimister-Clermont",
+    "Trooz",
+    "Blegny",
+    "Voeren",
+  ],
+  liegeoise: [
+    "Ans",
+    "Awans",
+    "Bitsingen",
+    "Engis",
+    "Esneux",
+    "Flémalle",
+    "Grâce-Hollogne",
+    "Herstal",
+    "Juprelle",
+    "Luik",
+    "Neupré",
+    "Oupeye",
+    "Saint-Nicolas",
+    "Seraing",
+    "Wezet",
+    "Amay",
+    "Fexhe-le-Haut-Clocher",
+    "Héron",
+    "Hoei",
+    "Saint-Georges-sur-Meuse",
+    "Wanze",
+  ],
+  hannut: [
+    "Braives",
+    "Donceel",
+    "Faimes",
+    "Geer",
+    "Hannuit",
+    "Lintsen",
+    "Oerle",
+    "Remicourt",
+    "Borgworm",
+    "Burdinne",
+    "Villers-le-Bouillet",
+    "Verlaine",
+  ],
+  eghezee: [
+    "Éghezée",
+    "Fernelmont",
+    "Andenne",
+    "La Bruyère",
+    "Orp-Jauche",
+    "Ramillies",
+    "Perwijs",
+    "Wasseiges",
+  ],
+};
+
+function normalizeName(str) {
+  return (str || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[-\s]+/g, " ")
+    .trim();
+}
+
+function getZoneForCommune(name) {
+  const n = normalizeName(name);
+  for (const [zoneId, list] of Object.entries(ZONE_COMMUNES)) {
+    if (
+      list.some((c) => {
+        const cn = normalizeName(c);
+        // Exact match OU le nom GISCO commence par notre cible (ex: "saint nicolas (liege)")
+        return n === cn || n.startsWith(cn + " ") || cn.startsWith(n + " ");
+      })
+    )
+      return zoneId;
+  }
+  return null;
+}
+
+export async function getStaticProps() {
+  let communesFeatures = [];
+
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 30_000);
+
+    const res = await fetch(
+      "https://gisco-services.ec.europa.eu/distribution/v2/lau/geojson/LAU_RG_01M_2021_4326.geojson",
+      { signal: controller.signal },
+    );
+    clearTimeout(timeout);
+
+    const data = await res.json();
+    const belgian = data.features.filter(
+      (f) => f.properties.CNTR_CODE === "BE",
+    );
+
+    communesFeatures = belgian
+      .map((feature) => {
+        const name = feature.properties.LAU_NAME || "";
+        const zoneId = getZoneForCommune(name);
+        if (!zoneId) return null;
+        return {
+          type: "Feature",
+          properties: { zone_id: zoneId, name },
+          geometry: feature.geometry,
+        };
+      })
+      .filter(Boolean);
+
+    console.log(
+      `[ZonesActivite] ${communesFeatures.length} communes matchées sur ${belgian.length} communes belges`,
+    );
+
+    const allBelgianNames = new Set(
+      belgian.map((f) => normalizeName(f.properties.LAU_NAME || "")),
+    );
+    const missed = [];
+    for (const [zone, list] of Object.entries(ZONE_COMMUNES)) {
+      for (const commune of list) {
+        if (!allBelgianNames.has(normalizeName(commune))) {
+          missed.push(`${zone}: "${commune}"`);
+        }
+      }
+    }
+    if (missed.length > 0) {
+      console.warn(
+        "[ZonesActivite] Communes NON trouvées dans GISCO :",
+        missed.join(" | "),
+      );
+      // Debug : noms GISCO contenant un des mots des communes manquantes
+      const missedTerms = missed.flatMap((m) =>
+        normalizeName(m.split('"')[1])
+          .split(" ")
+          .filter((w) => w.length >= 4),
+      );
+      const similar = belgian
+        .map((f) => f.properties.LAU_NAME || "")
+        .filter((n) => missedTerms.some((t) => normalizeName(n).includes(t)));
+      if (similar.length > 0) {
+        console.log(
+          "[ZonesActivite] Noms GISCO proches :",
+          similar.join(" | "),
+        );
+      }
+    } else {
+      console.log("[ZonesActivite] Toutes les communes ont été trouvées.");
+    }
+  } catch (err) {
+    console.warn(
+      "[ZonesActivite] Fetch EU GISCO échoué — polygones de fallback utilisés :",
+      err.message,
+    );
+  }
+
+  return {
+    props: { communesFeatures },
+    revalidate: 60 * 60 * 24 * 30, // re-fetch mensuel
+  };
+}
+
+export default function AgenceTest({ communesFeatures = [] }) {
   const photo = [
     "/assets/façade.webp",
     "/assets/vitrine.webp",
@@ -15,7 +219,7 @@ export default function AgenceTest() {
 
   const Teams = [
     {
-      img: "/assets/Mrbarbiere.webp",
+      img: "/assets/portrait-barbiere.webp",
       nom: "François Barbière ",
       post: "Agent Immobilier - Gérant",
       ipi: "Nr d’agréation IPI : 506259",
@@ -23,11 +227,11 @@ export default function AgenceTest() {
       tel: "019 30 57 32",
       mail: "fb@barbiere.be",
       bac: "Expert Immobilier IFAPME - Licencié HEC Lg ",
-      classname: " rounded-[18px] object-top  ",
+      // classname: " rounded-[18px] object-top  ",
     },
 
     {
-      img: "/assets/vanhove.webp",
+      img: "/assets/portrait-vanhove.webp",
       nom: "Gaëtane Van Hove ",
       post: "Conseillère en Immobilier",
       ipi: "Nr d’agréation IPI : 516771",
@@ -35,10 +239,10 @@ export default function AgenceTest() {
       tel: "0479 54 76 01",
       mail: "gv@barbiere.be",
       bac: "Bachelière en Immobilier - Architecte d'intérieur",
-      classname: " rounded-[18px] object-top  ",
+      // classname: " rounded-[18px] object-top  ",
     },
     {
-      img: "/assets/NewGatz.png",
+      img: "/assets/portrait-gatz.webp",
       nom: "Philippe Gatz",
       post: "Agent Immobilier - Associé",
       ipi: "Nr d’agréation IPI : 510912",
@@ -46,10 +250,10 @@ export default function AgenceTest() {
       tel: "0473 29 00 70",
       mail: "pg@barbiere.be",
       bac: "",
-      classname: " rounded-[18px] object-top  ",
+      // classname: " rounded-[18px] object-top  ",
     },
     {
-      img: "/assets/lauura.webp",
+      img: "/assets/portrait-laura.webp",
       nom: "Laura Scandella Decelle",
       post: "Conseillère en Immobilier",
       ipi: "",
@@ -57,10 +261,10 @@ export default function AgenceTest() {
       tel: "019 30 57 32",
       mail: "ls@barbiere.be",
       bac: "",
-      classname: " rounded-[18px] object-top !top-[153px] scale-[1.5] ",
+      //classname: " rounded-[18px] object-top !top-[153px] scale-[1.5] ",
     },
     {
-      img: "/assets/corinne.webp",
+      img: "/assets/portrait-corinne.webp",
       nom: "Corinne Genon",
       post: "Agent Immobilier",
       ipi: "Ordre des Architectes : 1700803",
@@ -68,11 +272,11 @@ export default function AgenceTest() {
       tel: "019 30 57 32",
       mail: "cg@barbiere.be",
       bac: "Architecte",
-      classname: " rounded-[18px] object-top  ",
+      //classname: " rounded-[18px] object-top  ",
     },
 
     {
-      img: "/assets/Sacha.webp",
+      img: "/assets/portrait-sacha.webp",
       nom: "Sacha Pierard ",
       post: "Conseiller en immobilier",
       ipi: "",
@@ -80,38 +284,8 @@ export default function AgenceTest() {
       tel: "019 30 57 32",
       mail: " sp@barbiere.be",
       bac: "",
-      classname: "rounded-[18px] object-top scale-[1.5] top-[10px]",
+      //classname: "rounded-[18px] object-top scale-[1.5] top-[10px]",
     },
-    // {
-    //   img: "/assets/pers1test.webp",
-    //   nom: "Zoé Livron",
-    //   post: "Agent immobilier",
-    //   ipi: "Nr d’agréation IPI : 513512",
-    //   region: "Huy / Héron / Burdinne / Andenne",
-    //   tel: "0492 55 69 36",
-    //   mail: "zl@barbiere.be",
-    //   bac: "Bachelière en Immobilier",
-    // },
-    // {
-    //   img: "/assets/lisa.webp",
-    //   nom: "Lisa Yodts",
-    //   post: "Stagiaire en Immobilier",
-    //   ipi: "",
-    //   region: "",
-    //   tel: "019 30 57 32",
-    //   mail: "ly@barbiere.be",
-    //   bac: "",
-    // },
-    // {
-    //   img: "/assets/Valerie.webp",
-    //   nom: "Valérie Crahay",
-    //   post: "Conseillère en Immobilier",
-    //   ipi: "Nr d’agréation IPI : 514538",
-    //   region: "Namur / Beauraing / Dinant / Wasseiges",
-    //   tel: "0498 71 40 57",
-    //   mail: "vc@barbiere.be",
-    //   bac: "",
-    // },
   ];
 
   return (
@@ -142,9 +316,12 @@ export default function AgenceTest() {
           </span>
         </h3>
       </Container>
-      <Carousel photo={photo} />
+      <div className='mt-8 md:mt-10'>
+        <Carousel photo={photo} />
+      </div>
+      <ZonesActivite communesFeatures={communesFeatures} />
       <H1 className='mt-12 md:mt-20'>{"Notre équipe"}</H1>
-      <h3 className='	  text-[18px] md:text-[24px]  font-light leading-[20px] text-center flex flex-col items-start md:items-center justify-center text-default mt-5  md:mt-12 md:mb-10 md:mx-[15%] '>
+      <h3 className='	  text-[18px] md:text-[24px]  font-light leading-[28px] md:leading-[36px] text-center flex flex-col items-start md:items-center justify-center text-default mt-5  md:mt-8 md:mb-10 md:mx-[15%] '>
         {
           "Notre équipe est à votre écoute pour vous apporter des conseils avisés et vous accompagner pour une valorisation optimale de votre bien immobilier."
         }

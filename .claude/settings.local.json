@@ -2,7 +2,10 @@
   "permissions": {
     "allow": [
       "Bash(npm install:*)",
-      "Bash(npx start-slicemachine:*)"
+      "Bash(npx start-slicemachine:*)",
+      "Bash(node -e \"require\\('mapbox-gl'\\); console.log\\('OK', require\\('mapbox-gl/package.json'\\).version\\)\")",
+      "Bash(npx next *)",
+      "Bash(./node_modules/.bin/next build *)"
     ]
   }
 }

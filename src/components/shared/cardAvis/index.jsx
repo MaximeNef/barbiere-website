@@ -5,7 +5,7 @@ import MyImage from "../myimage";
 
 const CardAvis = (props) => {
   return (
-    <Container className=' rounded-[20px] p-5 bg-white shadow-cardAvis snap-always snap-center flex-shrink-0 w-[300px] m-2 md:min-w-[55%] min-h-[100px] '>
+    <Container className=' rounded-[20px] p-5 bg-white shadow-cardAvis snap-always snap-center flex-shrink-0 w-[300px] m-2 md:w-[36%] min-h-[100px] '>
       <Container className='md:flex-row md:items-start md:pr-5'>
         <Flex
           justify='between'

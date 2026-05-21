@@ -1,4 +1,5 @@
 import Head from "next/head";
+import { useRef } from "react";
 import Flex from "../components/shared/flex";
 import H2 from "../components/shared/h2";
 import Btn3 from "../components/shared/btn3";
@@ -29,6 +30,20 @@ export default function Home({
   venduPages,
   venduLocations,
 }) {
+  const nouveautesRef = useRef(null);
+  const avisRef = useRef(null);
+
+  const scrollNouveautes = (dir) => {
+    if (!nouveautesRef.current) return;
+    const cardWidth = nouveautesRef.current.querySelector("a")?.offsetWidth || 420;
+    nouveautesRef.current.scrollBy({ left: dir * (cardWidth + 12), behavior: "smooth" });
+  };
+
+  const scrollAvis = (dir) => {
+    if (!avisRef.current) return;
+    const cardWidth = avisRef.current.querySelector(".flex-shrink-0:not(.hidden)")?.offsetWidth || 360;
+    avisRef.current.scrollBy({ left: dir * (cardWidth + 12), behavior: "smooth" });
+  };
   const avisFallback = [
     {
       txt: "Nous avions tenté de gérer la mise en vente de notre habitation en direct avec les potentiels acheteurs. Cela s'est très vite évéré extrêmement contraignant, et davantage complexe que nous l'avions pensé. L'agence Barbière nous a proposé ses services, et, nous a tout de suite mis en confiance, malgré nos aprioris sur les agences immobilières.Après quelques entrevues, et un accord signé, les choses se sont très vite activées. Ils ont été hyper professionnels du début à la fin. Aucun tracas pour nous et une habitation vendue très rapidement !  En résumé ?   Professionnels, honnêtes et transparents. Nous restons en contact !",
@@ -144,12 +159,37 @@ export default function Home({
           animate='visible'
           transition={{ duration: 0.3 }}
         >
-          <Btn3 src='/biens' color='black' text='voir plus' />
+          <Btn3 src='/a-vendre' color='black' text='voir plus' />
         </MotionRight>
       </Flex>
-      <Flex className='md:w-[100%] container-snap snap-x snap-mandatory overflow-scroll  pr-10 pb-5 mx-[-20px] pl-[10px] md:pl-[20px] md:mr-auto md:my-5'>
+      <div
+        ref={nouveautesRef}
+        className='flex-1 flex flex-col items-center justify-around md:w-[100%] container-snap snap-x snap-mandatory overflow-scroll pr-10 pb-5 mx-[-20px] pl-[10px] md:pl-[20px] md:mr-auto md:my-5'
+      >
         <CardBien pages={pages} bieneAvendre={true} />
-      </Flex>
+      </div>
+      <div className='flex items-center justify-center gap-3 mt-4 mb-2'>
+        <button
+          onClick={() => scrollNouveautes(-1)}
+          aria-label='Précédent'
+          className='w-11 h-11 flex items-center justify-center transition-all duration-200 text-[#0a2629] bg-[#f2fbfa] hover:bg-[#0a2629] hover:text-white'
+          style={{ borderRadius: "8px", border: "1px solid rgba(10,38,41,0.2)" }}
+        >
+          <svg width='20' height='20' fill='none' viewBox='0 0 24 24' stroke='currentColor' strokeWidth={2}>
+            <path strokeLinecap='round' strokeLinejoin='round' d='M19 12H5M12 19l-7-7 7-7' />
+          </svg>
+        </button>
+        <button
+          onClick={() => scrollNouveautes(1)}
+          aria-label='Suivant'
+          className='w-11 h-11 flex items-center justify-center transition-all duration-200 text-[#0a2629] bg-[#f2fbfa] hover:bg-[#0a2629] hover:text-white'
+          style={{ borderRadius: "8px", border: "1px solid rgba(10,38,41,0.2)" }}
+        >
+          <svg width='20' height='20' fill='none' viewBox='0 0 24 24' stroke='currentColor' strokeWidth={2}>
+            <path strokeLinecap='round' strokeLinejoin='round' d='M5 12h14M12 5l7 7-7 7' />
+          </svg>
+        </button>
+      </div>
       <MotionBottom
         initial='hidden'
         animate='visible'
@@ -170,13 +210,16 @@ export default function Home({
             {"Ils parlent de nous ... "}
           </H2>
         </MotionBottom>
-        <Flex className=' container-snap snap-x snap-mandatory overflow-scroll mx-[-15px] md:mx-[-60px] pr-10 pb-5 '>
-          <Container className='w-[60px]  snap-always snap-center flex-shrink-0 hidden md:inline-flex' />
+        <div
+          ref={avisRef}
+          className='flex-1 flex flex-col items-center justify-around container-snap snap-x snap-mandatory overflow-scroll mx-[-15px] md:mx-[-60px] pr-10 pb-5'
+        >
+          <Container className='w-[60px] snap-always snap-center flex-shrink-0 hidden md:inline-flex' />
           <MotionCardRight
             initial='hidden'
             animate='visible'
             transition={{ duration: 0.5 }}
-            className='  w-full flex'
+            className='w-full flex'
           >
             {avis.map((avi, i) => {
               return (
@@ -188,10 +231,31 @@ export default function Home({
                 />
               );
             })}
-
-            <Container className='w-[10%]  snap-always snap-center flex-shrink-0   ' />
+            <Container className='w-[10%] snap-always snap-center flex-shrink-0' />
           </MotionCardRight>
-        </Flex>
+        </div>
+        <div className='flex items-center justify-center gap-3 mt-4'>
+          <button
+            onClick={() => scrollAvis(-1)}
+            aria-label='Précédent'
+            className='w-11 h-11 flex items-center justify-center transition-all duration-200 text-[#0a2629] bg-[#f2fbfa] hover:bg-[#0a2629] hover:text-white'
+            style={{ borderRadius: "8px", border: "1px solid rgba(10,38,41,0.2)" }}
+          >
+            <svg width='20' height='20' fill='none' viewBox='0 0 24 24' stroke='currentColor' strokeWidth={2}>
+              <path strokeLinecap='round' strokeLinejoin='round' d='M19 12H5M12 19l-7-7 7-7' />
+            </svg>
+          </button>
+          <button
+            onClick={() => scrollAvis(1)}
+            aria-label='Suivant'
+            className='w-11 h-11 flex items-center justify-center transition-all duration-200 text-[#0a2629] bg-[#f2fbfa] hover:bg-[#0a2629] hover:text-white'
+            style={{ borderRadius: "8px", border: "1px solid rgba(10,38,41,0.2)" }}
+          >
+            <svg width='20' height='20' fill='none' viewBox='0 0 24 24' stroke='currentColor' strokeWidth={2}>
+              <path strokeLinecap='round' strokeLinejoin='round' d='M5 12h14M12 5l7 7-7 7' />
+            </svg>
+          </button>
+        </div>
       </Container>
     </NavPage>
   );

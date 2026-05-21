@@ -29,14 +29,14 @@ const CardDesktop = (props) => {
           <Container className='my-auto pr-5 z-20 md:hidden pt-4 mr-auto pl-2'>
             <Btn2
               src={"/contact"}
-              color='white'
+              color='white-border'
               text={"fixer un rendez-vous"}
             />{" "}
           </Container>
         </Container>
 
         <Container className='my-auto pr-5 z-10  hidden md:inline-flex'>
-          <Btn2 src={"/contact"} color='white' text={"fixer un rendez-vous"} />{" "}
+          <Btn2 src={"/contact"} color='white-border' text={"fixer un rendez-vous"} />{" "}
         </Container>
       </Flex>
     </Container>
