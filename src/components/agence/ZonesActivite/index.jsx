@@ -5,25 +5,25 @@ import "mapbox-gl/dist/mapbox-gl.css";
 const ZONES = [
   {
     id: "eghezee",
-    name: "Zone Éghezée & Brabant wallon",
+    name: "BRAIVES | WASSEIGES | EGHEZÉE | BRABANT-WALLON",
     color: "#8B74E8",
     contact: {
       name: "Gaëtane Van Hove",
-      role: "Interlocutrice — Éghezée & Brabant wallon",
-      email: "gaetane.vanhove@barbiere.be",
-      phone: "019/30.57.32",
+      role: "AGENT IMMOBILIER – ASSOCIÉ",
+      email: "gv@barbiere.be",
+      phone: "0479 54 76 01",
       photo: "/assets/agents/portrait-vanhove.jpg",
       logo: "/assets/logos/Barbiere-VanHove-V.svg",
     },
   },
   {
     id: "hannut",
-    name: "Zone Hannut-Waremme",
+    name: "HANNUT | WAREMME | NAMUR ",
     color: "#00B890",
     contact: {
       name: "Agence Hannut",
       role: "Rue de Tirlemont 7 — 4280 Hannut",
-      email: "info@barbiere.be",
+      email: "fb@barbiere.be",
       phone: "019/30.57.32",
       photo: "/assets/agents/agence-hannut.jpg",
       logo: "/assets/logos/BARB-logo_HORIZ_POS.svg",
@@ -31,26 +31,26 @@ const ZONES = [
   },
   {
     id: "liegeoise",
-    name: "Zone liégeoise",
+    name: "GEER | BURDINNE | HÉRON | HUY | LIÈGE",
     color: "#1E8FC8",
     contact: {
       name: "Corinne Genon",
-      role: "Interlocutrice — Zone liégeoise",
-      email: "corinne.genon@barbiere.be",
-      phone: "019/30.57.32",
+      role: "AGENT IMMOBILIER – ASSOCIÉ",
+      email: "cg@barbiere.be",
+      phone: "0474 55 82 74",
       photo: "/assets/agents/portrait-corinne.jpg",
       logo: "/assets/logos/Barbiere-Genon-V.svg",
     },
   },
   {
     id: "vervietoise",
-    name: "Zone verviétoise",
+    name: "VERVIERS | HEUSY | HERVE | AUBEL",
     color: "#00a4b4",
     contact: {
       name: "Philippe Gatz",
-      role: "Interlocuteur — Zone verviétoise",
-      email: "philippe.gatz@barbiere.be",
-      phone: "019/30.57.32",
+      role: "AGENT IMMOBILIER – ASSOCIÉ",
+      email: "pg@barbiere.be",
+      phone: "0473 29 00 70",
       photo: "/assets/agents/philippe-gatz.jpg",
       logo: "/assets/logos/Barbiere-Gatz-V.svg",
     },
@@ -272,22 +272,24 @@ export default function ZonesActivite({ communesFeatures = [] }) {
     map.current.on("load", () => {
       // Palette carte physique chaude
       const warmLayers = [
-        ["background",       "background-color", "#ede4cf"],
-        ["water",            "fill-color",       "#a8c8df"],
-        ["water-shadow",     "fill-color",       "#a8c8df"],
-        ["landuse",          "fill-color",       "#ddd5b8"],
-        ["national-park",    "fill-color",       "#c8d9b0"],
-        ["park",             "fill-color",       "#c8d9b0"],
-        ["landuse-park",     "fill-color",       "#c8d9b0"],
-        ["pitch",            "fill-color",       "#c8d9b0"],
-        ["grass",            "fill-color",       "#d4e0b0"],
-        ["scrub",            "fill-color",       "#cfd9b2"],
-        ["wood",             "fill-color",       "#b8cda0"],
-        ["sand",             "fill-color",       "#e8dfc0"],
-        ["rock",             "fill-color",       "#d8cdb8"],
+        ["background", "background-color", "#ede4cf"],
+        ["water", "fill-color", "#a8c8df"],
+        ["water-shadow", "fill-color", "#a8c8df"],
+        ["landuse", "fill-color", "#ddd5b8"],
+        ["national-park", "fill-color", "#c8d9b0"],
+        ["park", "fill-color", "#c8d9b0"],
+        ["landuse-park", "fill-color", "#c8d9b0"],
+        ["pitch", "fill-color", "#c8d9b0"],
+        ["grass", "fill-color", "#d4e0b0"],
+        ["scrub", "fill-color", "#cfd9b2"],
+        ["wood", "fill-color", "#b8cda0"],
+        ["sand", "fill-color", "#e8dfc0"],
+        ["rock", "fill-color", "#d8cdb8"],
       ];
       warmLayers.forEach(([layer, prop, color]) => {
-        try { map.current.setPaintProperty(layer, prop, color); } catch (_) {}
+        try {
+          map.current.setPaintProperty(layer, prop, color);
+        } catch (_) {}
       });
 
       // Masque sur les pays non-belges avec la même couleur que le fond hors-carte
