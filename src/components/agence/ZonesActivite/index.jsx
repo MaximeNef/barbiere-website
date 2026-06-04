@@ -43,6 +43,32 @@ const ZONES = [
     },
   },
   {
+    id: "namur",
+    name: "Namur | Condroz | Andenne",
+    color: "#E8913A",
+    contact: {
+      name: "François Barbière",
+      role: "Fondateur & Associé",
+      email: "info@barbiere.be",
+      phone: "019/30.57.32",
+      photo: "/assets/agents/portrait-barbiere.jpg",
+      logo: "/assets/logos/BARB-logo_HORIZ_POS.svg",
+    },
+  },
+  {
+    id: "limbourg",
+    name: "Zone Limbourg",
+    color: "#D4594A",
+    contact: {
+      name: "Sacha Pierard",
+      role: "Vastgoedadviseur",
+      email: "sp@barbiere.be",
+      phone: "019 30 57 32",
+      photo: "/assets/agents/portrait-sacha.jpg",
+      logo: "/assets/logos/BARB-logo_HORIZ_POS.svg",
+    },
+  },
+  {
     id: "vervietoise",
     name: "VERVIERS | HEUSY | HERVE | AUBEL",
     color: "#00a4b4",
@@ -229,8 +255,27 @@ export default function ZonesActivite({ communesFeatures = [] }) {
   const mapContainer = useRef(null);
   const map = useRef(null);
   const leaveTimers = useRef({});
+  const accordionScrollRef = useRef(null);
+  const accordionItemRefs = useRef({});
   const [activeZone, setActiveZone] = useState(null);
   const [openZone, setOpenZone] = useState(null);
+
+  useEffect(() => {
+    if (!openZone || !accordionScrollRef.current || !accordionItemRefs.current[openZone]) return;
+    const container = accordionScrollRef.current;
+    const item = accordionItemRefs.current[openZone];
+    // Attendre la fin de l'animation CSS (350ms) avant de mesurer
+    const timer = setTimeout(() => {
+      const containerRect = container.getBoundingClientRect();
+      const itemRect = item.getBoundingClientRect();
+      if (itemRect.bottom > containerRect.bottom) {
+        container.scrollBy({ top: itemRect.bottom - containerRect.bottom + 8, behavior: "smooth" });
+      } else if (itemRect.top < containerRect.top) {
+        container.scrollBy({ top: itemRect.top - containerRect.top - 8, behavior: "smooth" });
+      }
+    }, 380);
+    return () => clearTimeout(timer);
+  }, [openZone]);
 
   useEffect(() => {
     if (!mapContainer.current) return;
@@ -469,157 +514,160 @@ export default function ZonesActivite({ communesFeatures = [] }) {
             </div>
 
             {/* Accordéon */}
-            <div className='w-full lg:w-1/3 flex flex-col gap-3'>
-              {ZONES.map((zone) => {
-                const isActive = activeZone === zone.id;
-                const isOpen = openZone === zone.id;
+            <div
+              ref={accordionScrollRef}
+              className='w-full lg:w-1/3 overflow-y-auto rounded-xl'
+              style={{ height: "520px", backgroundColor: "#f0f7ff" }}
+            >
+              <div className='flex flex-col gap-3 pl-2 pr-2 pt-2 pb-2'>
+                {ZONES.map((zone) => {
+                  const isActive = activeZone === zone.id;
+                  const isOpen = openZone === zone.id;
 
-                return (
-                  <div
-                    key={zone.id}
-                    className='rounded-xl overflow-hidden transition-all duration-200'
-                    style={{
-                      boxShadow:
-                        isActive || isOpen
-                          ? `0 0 0 2px ${zone.color}`
-                          : "0 0 0 1px #e5e7eb",
-                    }}
-                    onMouseEnter={() => handleAccordionEnter(zone.id)}
-                    onMouseLeave={handleAccordionLeave}
-                  >
-                    <button
-                      className='w-full flex items-center gap-3 px-5 py-4 text-left transition-colors duration-200'
-                      style={{
-                        backgroundColor: isOpen
-                          ? "#0b2528"
-                          : isActive
-                            ? "#f0fafe"
-                            : "#f9fafb",
-                      }}
-                      onClick={() => handleAccordionToggle(zone.id)}
-                    >
-                      <span
-                        className='w-3 h-3 rounded-full flex-shrink-0 transition-all duration-200'
-                        style={{
-                          backgroundColor: zone.color,
-                          boxShadow:
-                            isActive || isOpen
-                              ? `0 0 8px ${zone.color}`
-                              : "none",
-                          transform:
-                            isActive || isOpen ? "scale(1.25)" : "scale(1)",
-                        }}
-                      />
-                      <span
-                        className='font-semibold text-[17px] leading-snug transition-colors duration-200'
-                        style={{ color: isOpen ? "#ffffff" : "#0b2528" }}
-                      >
-                        {zone.name}
-                      </span>
-                      <svg
-                        className='ml-auto w-5 h-5 flex-shrink-0 transition-transform duration-300'
-                        style={{
-                          transform: isOpen ? "rotate(180deg)" : "rotate(0deg)",
-                          color: isOpen ? "rgba(255,255,255,0.6)" : "#9ca3af",
-                        }}
-                        fill='none'
-                        viewBox='0 0 24 24'
-                        stroke='currentColor'
-                      >
-                        <path
-                          strokeLinecap='round'
-                          strokeLinejoin='round'
-                          strokeWidth={2}
-                          d='M19 9l-7 7-7-7'
-                        />
-                      </svg>
-                    </button>
-
+                  return (
                     <div
-                      className='zones-accordion-content'
-                      style={{ gridTemplateRows: isOpen ? "1fr" : "0fr" }}
+                      key={zone.id}
+                      ref={(el) => { accordionItemRefs.current[zone.id] = el; }}
+                      className='rounded-xl overflow-hidden transition-all duration-200'
+                      style={{
+                        boxShadow:
+                          isActive || isOpen
+                            ? `0 0 0 2px ${zone.color}`
+                            : "0 0 0 1px #e5e7eb",
+                      }}
+                      onMouseEnter={() => handleAccordionEnter(zone.id)}
+                      onMouseLeave={handleAccordionLeave}
                     >
-                      <div>
-                        <div className='bg-[radial-gradient(ellipse_80%_40%_at_50%_0%,_#effefc,_white)] border-t border-gray-100 p-4 '>
-                          <div className='flex items-stretch gap-4'>
-                            {/* Photo — 72px mobile, 1/3 desktop max 280px */}
-                            <div className='w-[72px] lg:w-1/3 flex-shrink-0 self-stretch lg:max-h-[280px]'>
-                              <img
-                                src={zone.contact.photo}
-                                alt={zone.contact.name}
-                                className='w-full h-full object-cover object-top rounded-xl'
-                                style={{ border: "1.5px solid #e5e7eb" }}
-                                onError={(e) => {
-                                  e.currentTarget.style.display = "none";
-                                }}
-                              />
-                            </div>
-                            {/* Logo + infos */}
-                            <div className='flex-1 min-w-0 flex flex-col'>
-                              <img
-                                src={zone.contact.logo}
-                                alt='Logo agence'
-                                className='w-full h-auto mb-3'
-                                onError={(e) => {
-                                  e.currentTarget.style.display = "none";
-                                }}
-                              />
-                              <h3 className='text-[#0b2528] font-bold text-[17px] leading-tight'>
-                                {zone.contact.name}
-                              </h3>
-                              <p className='text-[#646464] text-[13px] mt-1 leading-snug'>
-                                {zone.contact.role}
-                              </p>
-                              <div className='mt-3 space-y-2'>
-                                <a
-                                  href={`mailto:${zone.contact.email}`}
-                                  className='flex items-center gap-2 text-[15px] text-[#0b2528] hover:opacity-60 transition-opacity'
-                                >
-                                  <svg
-                                    className='w-6 h-6 flex-shrink-0'
-                                    fill='none'
-                                    viewBox='0 0 24 24'
-                                    stroke='currentColor'
+                      <button
+                        className='w-full flex items-center gap-3 px-5 py-4 text-left transition-colors duration-200'
+                        style={{
+                          backgroundColor: isOpen
+                            ? "#0b2528"
+                            : isActive
+                              ? "#f0fafe"
+                              : "#f9fafb",
+                        }}
+                        onClick={() => handleAccordionToggle(zone.id)}
+                      >
+                        <span
+                          className='w-3 h-3 rounded-full flex-shrink-0 transition-all duration-200'
+                          style={{
+                            backgroundColor: zone.color,
+                            boxShadow:
+                              isActive || isOpen
+                                ? `0 0 8px ${zone.color}`
+                                : "none",
+                            transform:
+                              isActive || isOpen ? "scale(1.25)" : "scale(1)",
+                          }}
+                        />
+                        <img
+                          src={zone.contact.logo}
+                          alt='Logo agence'
+                          className=' h-20  w-auto flex-1 min-w-0 object-contain object-left'
+                          style={{
+                            filter: isOpen ? "brightness(0) invert(1)" : "none",
+                          }}
+                        />
+                        <svg
+                          className='ml-auto w-5 h-5 flex-shrink-0 transition-transform duration-300'
+                          style={{
+                            transform: isOpen
+                              ? "rotate(180deg)"
+                              : "rotate(0deg)",
+                            color: isOpen ? "rgba(255,255,255,0.6)" : "#9ca3af",
+                          }}
+                          fill='none'
+                          viewBox='0 0 24 24'
+                          stroke='currentColor'
+                        >
+                          <path
+                            strokeLinecap='round'
+                            strokeLinejoin='round'
+                            strokeWidth={2}
+                            d='M19 9l-7 7-7-7'
+                          />
+                        </svg>
+                      </button>
+
+                      <div
+                        className='zones-accordion-content'
+                        style={{ gridTemplateRows: isOpen ? "1fr" : "0fr" }}
+                      >
+                        <div>
+                          <div className='bg-[radial-gradient(ellipse_80%_40%_at_50%_0%,_#effefc,_white)] border-t border-gray-100 p-4 md:h-[260px]'>
+                            <div className='flex flex-col md:flex-row items-stretch gap-4 h-full'>
+                              {/* Photo */}
+                              <div className='w-full h-[240px] md:w-1/3 md:h-full flex-shrink-0 md:max-h-[280px]'>
+                                <img
+                                  src={zone.contact.photo}
+                                  alt={zone.contact.name}
+                                  className='w-full h-full object-cover object-top rounded-xl'
+                                  style={{ border: "1.5px solid #e5e7eb" }}
+                                  onError={(e) => {
+                                    e.currentTarget.style.display = "none";
+                                  }}
+                                />
+                              </div>
+                              {/* Infos */}
+                              <div className='flex-1 min-w-0 flex flex-col'>
+                                <h3 className='text-[#0b2528] font-bold md:text-[28px] text-[20px]  leading-tight'>
+                                  {zone.contact.name}
+                                </h3>
+                                <p className='text-[#646464] text-[13px] mt-1 leading-snug'>
+                                  {zone.contact.role}
+                                </p>
+                                <div className='mt-3 space-y-2'>
+                                  <a
+                                    href={`mailto:${zone.contact.email}`}
+                                    className='flex items-center gap-2 text-[15px] text-[#0b2528] hover:opacity-60 transition-opacity'
                                   >
-                                    <path
-                                      strokeLinecap='round'
-                                      strokeLinejoin='round'
-                                      strokeWidth={1.5}
-                                      d='M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z'
-                                    />
-                                  </svg>
-                                  <span className='truncate'>
-                                    {zone.contact.email}
-                                  </span>
-                                </a>
-                                <a
-                                  href={`tel:${zone.contact.phone.replace(/[^0-9+]/g, "")}`}
-                                  className='flex items-center gap-2 text-[15px] text-[#0b2528] hover:opacity-60 transition-opacity'
-                                >
-                                  <svg
-                                    className='w-6 h-6 flex-shrink-0'
-                                    fill='none'
-                                    viewBox='0 0 24 24'
-                                    stroke='currentColor'
+                                    <svg
+                                      className='w-6 h-6 flex-shrink-0'
+                                      fill='none'
+                                      viewBox='0 0 24 24'
+                                      stroke='currentColor'
+                                    >
+                                      <path
+                                        strokeLinecap='round'
+                                        strokeLinejoin='round'
+                                        strokeWidth={1.5}
+                                        d='M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z'
+                                      />
+                                    </svg>
+                                    <span className='truncate'>
+                                      {zone.contact.email}
+                                    </span>
+                                  </a>
+                                  <a
+                                    href={`tel:${zone.contact.phone.replace(/[^0-9+]/g, "")}`}
+                                    className='flex items-center gap-2 text-[15px] text-[#0b2528] hover:opacity-60 transition-opacity'
                                   >
-                                    <path
-                                      strokeLinecap='round'
-                                      strokeLinejoin='round'
-                                      strokeWidth={1.5}
-                                      d='M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z'
-                                    />
-                                  </svg>
-                                  <span>{zone.contact.phone}</span>
-                                </a>
+                                    <svg
+                                      className='w-6 h-6 flex-shrink-0'
+                                      fill='none'
+                                      viewBox='0 0 24 24'
+                                      stroke='currentColor'
+                                    >
+                                      <path
+                                        strokeLinecap='round'
+                                        strokeLinejoin='round'
+                                        strokeWidth={1.5}
+                                        d='M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z'
+                                      />
+                                    </svg>
+                                    <span>{zone.contact.phone}</span>
+                                  </a>
+                                </div>
                               </div>
                             </div>
                           </div>
                         </div>
                       </div>
                     </div>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
             </div>
           </div>
         </div>

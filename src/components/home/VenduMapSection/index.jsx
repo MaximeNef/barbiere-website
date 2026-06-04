@@ -129,7 +129,8 @@ export default function VenduMapSection({
           <div
             className='absolute left-0 top-0 bottom-0 w-4 pointer-events-none'
             style={{
-              background: "linear-gradient(to right, white 0%, transparent 100%)",
+              background:
+                "linear-gradient(to right, white 0%, transparent 100%)",
               zIndex: 10,
             }}
           />
@@ -137,7 +138,8 @@ export default function VenduMapSection({
           <div
             className='absolute right-0 top-0 bottom-0 w-4 pointer-events-none'
             style={{
-              background: "linear-gradient(to left, white 0%, transparent 100%)",
+              background:
+                "linear-gradient(to left, white 0%, transparent 100%)",
               zIndex: 10,
             }}
           />
