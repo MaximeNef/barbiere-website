@@ -359,7 +359,7 @@ export default function AgenceTest({ communesFeatures = [] }) {
   ];
 
   return (
-    <NavPage current={"Agence / Équipe"}>
+    <NavPage current={"Agences / Équipe"}>
       <Head>
         <title>{"Barbiere-Immo "}</title>
         <meta
