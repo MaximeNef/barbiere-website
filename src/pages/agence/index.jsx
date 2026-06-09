@@ -77,6 +77,7 @@ const ZONE_COMMUNES = {
     "Hoei",
     "Saint-Georges-sur-Meuse",
     "Wanze",
+    "Beyne-Heusay",
   ],
   hannut: [
     "Braives",
@@ -84,7 +85,6 @@ const ZONE_COMMUNES = {
     "Faimes",
     "Geer",
     "Hannuit",
-
     "Oerle",
     "Remicourt",
     "Borgworm",
@@ -94,6 +94,7 @@ const ZONE_COMMUNES = {
     "Crisnée",
     "Berloz",
     "Lincent",
+    "Lijsem",
   ],
   eghezee: [
     "Éghezée",
@@ -171,6 +172,7 @@ const ZONE_COMMUNES = {
     "Tienen",
     "Zoutleeuw",
     "Linter",
+    "Hoegaarden",
   ],
 };
 
