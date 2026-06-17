@@ -12,13 +12,16 @@ const Description = (props) => {
     <Container className={` p-5 rounded-[12px] shadow-cardDetails `}>
       <H3>{"Description"}</H3>
       <Container
-        className={` ${height ? "h-fit" : "h-[130px] md:h-[65px]  "} `}
+        className={` ${height ? "h-fit" : "h-[130px] md:h-[65px] overflow-hidden"} `}
       >
-        <p
-          className={`mt-5 font-light text-[17px] leading-[22px] overflow-hidden`}
-        >
-          {props.details.data.slices[0].primary.description_biens[0]?.text}
-        </p>
+        {props.details.data.slices[0].primary.description_biens.map((block, index) => (
+          <p
+            key={index}
+            className={`mt-5 font-light text-[17px] leading-[22px]`}
+          >
+            {block.text}
+          </p>
+        ))}
       </Container>
 
       <Container onClick={handleClick}>

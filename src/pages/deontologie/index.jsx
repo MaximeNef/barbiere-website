@@ -18,18 +18,18 @@ export default function Deontologie() {
       <Container>
         <H1>{"Déontologie"}</H1>
       </Container>
-      <h2 className='mt-4  text-[20px]  leading-[25px] '>
+      <h2 className=’mt-4  text-[20px]  leading-[25px] ‘>
         {
-          "François Barbière et Stéphane Beaujot sont agents immobiliers agréés en Belgique."
+          "François Barbière et Philippe Gatz sont agents immobiliers agréés en Belgique."
         }
       </h2>
-      <h3 className='mt-3 mb-2'>
+      <h3 className=’mt-3 mb-2’>
         {"• François Barbière : "}
-        <p className='ml-3'>{"Nr d’agréation n° 506259"}</p>
+        <p className=’ml-3’>{"Nr d’agréation n° 506259"}</p>
       </h3>
       <h3>
-        {"• Stéphane Beaujot : "}
-        <p className='ml-3'>{"Nr d’agréation n° 510059"}</p>
+        {"• Philippe Gatz : "}
+        <p className=’ml-3’>{"Nr d’agréation n° 510912"}</p>
       </h3>
       <h2 className='mt-4  text-[20px]  leading-[25px] '>
         {
