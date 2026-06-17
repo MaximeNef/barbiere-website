@@ -18,18 +18,18 @@ export default function Deontologie() {
       <Container>
         <H1>{"Déontologie"}</H1>
       </Container>
-      <h2 className=’mt-4  text-[20px]  leading-[25px] ‘>
+      <h2 className='mt-4  text-[20px]  leading-[25px] '>
         {
           "François Barbière et Philippe Gatz sont agents immobiliers agréés en Belgique."
         }
       </h2>
-      <h3 className=’mt-3 mb-2’>
+      <h3 className='mt-3 mb-2'>
         {"• François Barbière : "}
-        <p className=’ml-3’>{"Nr d’agréation n° 506259"}</p>
+        <p className='ml-3'>{"Nr d'agréation n° 506259"}</p>
       </h3>
       <h3>
         {"• Philippe Gatz : "}
-        <p className=’ml-3’>{"Nr d’agréation n° 510912"}</p>
+        <p className='ml-3'>{"Nr d'agréation n° 510912"}</p>
       </h3>
       <h2 className='mt-4  text-[20px]  leading-[25px] '>
         {
@@ -37,12 +37,12 @@ export default function Deontologie() {
         }
       </h2>
       <h3 className='mt-3 mb-2'>
-        {"L’Institut Professionnel des Agents Immobiliers (IPI) "}
+        {"L'Institut Professionnel des Agents Immobiliers (IPI) "}
         <p className='mt-2'>{"Rue du Luxembourg 16B, 1000 Bruxelles"}</p>
       </h3>
       <h3>
         {
-          "qui peut être consulté sur le site de l’IPI :  https://www.ipi.be/news-tag/code-de-deontologie"
+          "qui peut être consulté sur le site de l'IPI :  https://www.ipi.be/news-tag/code-de-deontologie"
         }
       </h3>
     </NavPage>
