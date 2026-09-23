@@ -295,6 +295,19 @@ export default function ZonesActivite({ communesFeatures = [] }) {
     // zones pour qu'elles restent toutes visibles malgré la hauteur réduite.
     const isMobile = window.innerWidth < 768;
 
+    // Sur écran tactile, Mapbox émet un mouseenter de compatibilité juste avant
+    // le click : laisser le survol ouvrir l'accordéon le refermerait aussitôt au
+    // click (d'où le double tap). On réserve donc l'ouverture au survol aux
+    // souris. Les pointer events précèdent les events souris de compatibilité,
+    // ce qui permet de suivre le type de pointeur sur les appareils hybrides.
+    const isTouch = { current: !window.matchMedia("(hover: hover)").matches };
+    const trackPointer = (e) => {
+      isTouch.current = e.pointerType !== "mouse";
+    };
+    const container = mapContainer.current;
+    container.addEventListener("pointerdown", trackPointer, true);
+    container.addEventListener("pointermove", trackPointer, true);
+
     map.current = new mapboxgl.Map({
       container: mapContainer.current,
       style: "mapbox://styles/mapbox/light-v11",
@@ -394,7 +407,7 @@ export default function ZonesActivite({ communesFeatures = [] }) {
           map.current.setPaintProperty(`fill-${zone.id}`, "fill-opacity", 0.55);
           map.current.setPaintProperty(`line-${zone.id}`, "line-width", 2.2);
           setActiveZone(zone.id);
-          setOpenZone(zone.id);
+          if (!isTouch.current) setOpenZone(zone.id);
         });
 
         // Hover leave — délai 40ms pour couvrir les gaps inter-communes
@@ -420,6 +433,8 @@ export default function ZonesActivite({ communesFeatures = [] }) {
     });
 
     return () => {
+      container.removeEventListener("pointerdown", trackPointer, true);
+      container.removeEventListener("pointermove", trackPointer, true);
       Object.values(leaveTimers.current).forEach(clearTimeout);
       if (map.current) {
         try {
@@ -496,7 +511,7 @@ export default function ZonesActivite({ communesFeatures = [] }) {
       `}</style>
 
       <section className='w-full py-8 md:py-20 bg-white'>
-        <div className=' px-4 md:px-14'>
+        <div className='md:px-14'>
           <div className='text-center mb-6 md:mb-14'>
             <h2 className='text-[26px] md:text-[40px] font-medium leading-tight text-[#0b2528] mb-2 md:mb-4'>
               Nos zones d&apos;activité
@@ -565,7 +580,7 @@ export default function ZonesActivite({ communesFeatures = [] }) {
                         <img
                           src={zone.contact.logo}
                           alt='Logo agence'
-                          className='h-10 md:h-20 w-auto flex-1 min-w-0 object-contain object-left'
+                          className='h-14 md:h-20 w-auto flex-1 min-w-0 object-contain object-left'
                           style={{
                             filter: isOpen ? "brightness(0) invert(1)" : "none",
                           }}
@@ -597,9 +612,9 @@ export default function ZonesActivite({ communesFeatures = [] }) {
                       >
                         <div>
                           <div className='bg-[radial-gradient(ellipse_80%_40%_at_50%_0%,_#effefc,_white)] border-t border-gray-100 p-3 md:p-4 md:h-[260px]'>
-                            <div className='flex flex-col md:flex-row items-stretch gap-3 md:gap-4 h-full'>
+                            <div className='flex flex-row items-start md:items-stretch gap-3 md:gap-4 h-full'>
                               {/* Photo */}
-                              <div className='w-full h-[120px] md:w-1/3 md:h-full flex-shrink-0 md:max-h-[280px]'>
+                              <div className='w-[42%] aspect-[3/4] md:w-1/3 md:h-full md:aspect-auto flex-shrink-0 md:max-h-[280px]'>
                                 <img
                                   src={zone.contact.photo}
                                   alt={zone.contact.name}
