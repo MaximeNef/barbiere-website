@@ -291,12 +291,16 @@ export default function ZonesActivite({ communesFeatures = [] }) {
 
     mapboxgl.accessToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
 
+    // La carte est plus basse sur smartphone : on dézoome et on recentre sur les
+    // zones pour qu'elles restent toutes visibles malgré la hauteur réduite.
+    const isMobile = window.innerWidth < 768;
+
     map.current = new mapboxgl.Map({
       container: mapContainer.current,
       style: "mapbox://styles/mapbox/light-v11",
-      center: [5.3, 50.52],
-      zoom: 7.8,
-      minZoom: 7.5,
+      center: isMobile ? [5.45, 50.55] : [5.3, 50.52],
+      zoom: isMobile ? 7.3 : 7.8,
+      minZoom: isMobile ? 7.0 : 7.5,
       maxBounds: [
         [2.45, 49.45],
         [6.55, 51.55],
@@ -491,35 +495,32 @@ export default function ZonesActivite({ communesFeatures = [] }) {
         .zones-accordion-content > div { overflow: hidden; }
       `}</style>
 
-      <section className='w-full py-14 md:py-20 bg-white'>
+      <section className='w-full py-8 md:py-20 bg-white'>
         <div className=' px-4 md:px-14'>
-          <div className='text-center mb-10 md:mb-14'>
-            <h2 className='text-[32px] md:text-[40px] font-medium leading-tight text-[#0b2528] mb-4'>
+          <div className='text-center mb-6 md:mb-14'>
+            <h2 className='text-[26px] md:text-[40px] font-medium leading-tight text-[#0b2528] mb-2 md:mb-4'>
               Nos zones d&apos;activité
             </h2>
-            <p className='text-[18px] md:text-[24px] font-light text-[#646464] leading-[28px] md:leading-[36px] max-w-2xl mx-auto'>
+            <p className='text-[15px] md:text-[24px] font-light text-[#646464] leading-[22px] md:leading-[36px] max-w-2xl mx-auto'>
               Présents à travers toute la région, nos interlocuteurs connaissent
               parfaitement leur zone pour vous offrir le meilleur
               accompagnement.
             </p>
           </div>
 
-          <div className='flex flex-col lg:flex-row gap-6 lg:gap-8 items-start'>
+          <div className='flex flex-col lg:flex-row gap-3 md:gap-6 lg:gap-8 items-start'>
             {/* Carte Mapbox */}
-            <div
-              className='w-full lg:w-2/3 rounded-2xl overflow-hidden flex-shrink-0'
-              style={{ height: "520px" }}
-            >
+            <div className='w-full lg:w-2/3 h-[240px] md:h-[520px] rounded-2xl overflow-hidden flex-shrink-0'>
               <div ref={mapContainer} className='w-full h-full' />
             </div>
 
             {/* Accordéon */}
             <div
               ref={accordionScrollRef}
-              className='w-full lg:w-1/3 overflow-y-auto rounded-xl'
-              style={{ height: "520px", backgroundColor: "#f0f7ff" }}
+              className='w-full lg:w-1/3 h-[300px] md:h-[520px] overflow-y-auto rounded-xl'
+              style={{ backgroundColor: "#f0f7ff" }}
             >
-              <div className='flex flex-col gap-3 pl-2 pr-2 pt-2 pb-2'>
+              <div className='flex flex-col gap-2 md:gap-3 p-2'>
                 {ZONES.map((zone) => {
                   const isActive = activeZone === zone.id;
                   const isOpen = openZone === zone.id;
@@ -539,7 +540,7 @@ export default function ZonesActivite({ communesFeatures = [] }) {
                       onMouseLeave={handleAccordionLeave}
                     >
                       <button
-                        className='w-full flex items-center gap-3 px-5 py-4 text-left transition-colors duration-200'
+                        className='w-full flex items-center gap-2 md:gap-3 px-3 py-2 md:px-5 md:py-4 text-left transition-colors duration-200'
                         style={{
                           backgroundColor: isOpen
                             ? "#0b2528"
@@ -550,7 +551,7 @@ export default function ZonesActivite({ communesFeatures = [] }) {
                         onClick={() => handleAccordionToggle(zone.id)}
                       >
                         <span
-                          className='w-3 h-3 rounded-full flex-shrink-0 transition-all duration-200'
+                          className='w-2.5 h-2.5 md:w-3 md:h-3 rounded-full flex-shrink-0 transition-all duration-200'
                           style={{
                             backgroundColor: zone.color,
                             boxShadow:
@@ -564,13 +565,13 @@ export default function ZonesActivite({ communesFeatures = [] }) {
                         <img
                           src={zone.contact.logo}
                           alt='Logo agence'
-                          className=' h-20  w-auto flex-1 min-w-0 object-contain object-left'
+                          className='h-10 md:h-20 w-auto flex-1 min-w-0 object-contain object-left'
                           style={{
                             filter: isOpen ? "brightness(0) invert(1)" : "none",
                           }}
                         />
                         <svg
-                          className='ml-auto w-5 h-5 flex-shrink-0 transition-transform duration-300'
+                          className='ml-auto w-4 h-4 md:w-5 md:h-5 flex-shrink-0 transition-transform duration-300'
                           style={{
                             transform: isOpen
                               ? "rotate(180deg)"
@@ -595,10 +596,10 @@ export default function ZonesActivite({ communesFeatures = [] }) {
                         style={{ gridTemplateRows: isOpen ? "1fr" : "0fr" }}
                       >
                         <div>
-                          <div className='bg-[radial-gradient(ellipse_80%_40%_at_50%_0%,_#effefc,_white)] border-t border-gray-100 p-4 md:h-[260px]'>
-                            <div className='flex flex-col md:flex-row items-stretch gap-4 h-full'>
+                          <div className='bg-[radial-gradient(ellipse_80%_40%_at_50%_0%,_#effefc,_white)] border-t border-gray-100 p-3 md:p-4 md:h-[260px]'>
+                            <div className='flex flex-col md:flex-row items-stretch gap-3 md:gap-4 h-full'>
                               {/* Photo */}
-                              <div className='w-full h-[240px] md:w-1/3 md:h-full flex-shrink-0 md:max-h-[280px]'>
+                              <div className='w-full h-[120px] md:w-1/3 md:h-full flex-shrink-0 md:max-h-[280px]'>
                                 <img
                                   src={zone.contact.photo}
                                   alt={zone.contact.name}
@@ -611,19 +612,19 @@ export default function ZonesActivite({ communesFeatures = [] }) {
                               </div>
                               {/* Infos */}
                               <div className='flex-1 min-w-0 flex flex-col'>
-                                <h3 className='text-[#0b2528] font-bold md:text-[28px] text-[20px]  leading-tight'>
+                                <h3 className='text-[#0b2528] font-bold md:text-[28px] text-[18px] leading-tight'>
                                   {zone.contact.name}
                                 </h3>
-                                <p className='text-[#646464] text-[13px] mt-1 leading-snug'>
+                                <p className='text-[#646464] text-[12px] md:text-[13px] mt-0.5 md:mt-1 leading-snug'>
                                   {zone.contact.role}
                                 </p>
-                                <div className='mt-3 space-y-2'>
+                                <div className='mt-2 md:mt-3 space-y-1.5 md:space-y-2'>
                                   <a
                                     href={`mailto:${zone.contact.email}`}
-                                    className='flex items-center gap-2 text-[15px] text-[#0b2528] hover:opacity-60 transition-opacity'
+                                    className='flex items-center gap-2 text-[14px] md:text-[15px] text-[#0b2528] hover:opacity-60 transition-opacity'
                                   >
                                     <svg
-                                      className='w-6 h-6 flex-shrink-0'
+                                      className='w-5 h-5 md:w-6 md:h-6 flex-shrink-0'
                                       fill='none'
                                       viewBox='0 0 24 24'
                                       stroke='currentColor'
@@ -641,10 +642,10 @@ export default function ZonesActivite({ communesFeatures = [] }) {
                                   </a>
                                   <a
                                     href={`tel:${zone.contact.phone.replace(/[^0-9+]/g, "")}`}
-                                    className='flex items-center gap-2 text-[15px] text-[#0b2528] hover:opacity-60 transition-opacity'
+                                    className='flex items-center gap-2 text-[14px] md:text-[15px] text-[#0b2528] hover:opacity-60 transition-opacity'
                                   >
                                     <svg
-                                      className='w-6 h-6 flex-shrink-0'
+                                      className='w-5 h-5 md:w-6 md:h-6 flex-shrink-0'
                                       fill='none'
                                       viewBox='0 0 24 24'
                                       stroke='currentColor'
