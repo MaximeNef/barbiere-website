@@ -1,4 +1,6 @@
-import Lottie from "react-lottie";
+import dynamic from "next/dynamic";
+// chargé uniquement côté client : lottie-web plante au build sous Node >= 21 (navigator global)
+const Lottie = dynamic(() => import("react-lottie"), { ssr: false });
 
 import burgerMenu from "../../../../../public/assets/burger3.json";
 import { useState } from "react";
