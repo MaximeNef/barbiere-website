@@ -20,7 +20,7 @@ export default function Deontologie() {
       </Container>
       <h2 className='mt-4  text-[20px]  leading-[25px] '>
         {
-          "François Barbière, Philippe Gatz et Gaëtane Van Hove sont agents immobiliers agréés en Belgique."
+          "François Barbière et Philippe Gatz sont agents immobiliers agréés en Belgique."
         }
       </h2>
       <h3 className='mt-3 mb-2'>
@@ -30,10 +30,6 @@ export default function Deontologie() {
       <h3 className='mb-2'>
         {"• Philippe Gatz : "}
         <p className='ml-3'>{"Nr d'agréation n° 510912"}</p>
-      </h3>
-      <h3>
-        {"• Gaëtane Van Hove : "}
-        <p className='ml-3'>{"Nr d'agréation n° 516771"}</p>
       </h3>
       <h2 className='mt-4  text-[20px]  leading-[25px] '>
         {

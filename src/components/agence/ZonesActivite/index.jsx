@@ -4,34 +4,21 @@ import "mapbox-gl/dist/mapbox-gl.css";
 
 const ZONES = [
   {
-    id: "eghezee",
-    name: "BRAIVES | WASSEIGES | EGHEZÉE | BRABANT-WALLON",
-    color: "#8B74E8",
-    contact: {
-      name: "Gaëtane Van Hove",
-      role: "AGENT IMMOBILIER – ASSOCIÉ",
-      email: "gv@barbiere.be",
-      phone: "0479 54 76 01",
-      photo: "/assets/agents/portrait-vanhove.jpg",
-      logo: "/assets/logos/Barbiere-VanHove-V.svg",
-    },
-  },
-  {
     id: "hannut",
-    name: "HANNUT | WAREMME | NAMUR ",
+    name: "HANNUT | WAREMME | BRAIVES | WASSEIGES | EGHEZÉE | BRABANT-WALLON",
     color: "#00B890",
     contact: {
-      name: "Agence Hannut",
-      role: "Rue de Tirlemont 7 — 4280 Hannut",
+      name: "François Barbière",
+      role: "Fondateur & Associé",
       email: "fb@barbiere.be",
       phone: "019/30.57.32",
-      photo: "/assets/agents/agence-hannut.jpg",
+      photo: "/assets/agents/portrait-barbiere.jpg",
       logo: "/assets/logos/BARB-logo_HORIZ_POS.svg",
     },
   },
   {
     id: "liegeoise",
-    name: "GEER | BURDINNE | HÉRON | HUY | LIÈGE",
+    name: "GEER | BURDINNE | HÉRON | HUY | LIÈGE | NAMUR | CONDROZ | ANDENNE",
     color: "#1E8FC8",
     contact: {
       name: "Corinne Genon",
@@ -40,19 +27,6 @@ const ZONES = [
       phone: "0474 55 82 74",
       photo: "/assets/agents/portrait-corinne.jpg",
       logo: "/assets/logos/Barbiere-Genon-V.svg",
-    },
-  },
-  {
-    id: "namur",
-    name: "Namur | Condroz | Andenne",
-    color: "#E8913A",
-    contact: {
-      name: "François Barbière",
-      role: "Fondateur & Associé",
-      email: "info@barbiere.be",
-      phone: "019/30.57.32",
-      photo: "/assets/agents/portrait-barbiere.jpg",
-      logo: "/assets/logos/BARB-logo_HORIZ_POS.svg",
     },
   },
   {
@@ -204,7 +178,7 @@ const FALLBACK_GEOJSON = {
     },
     {
       type: "Feature",
-      properties: { zone_id: "eghezee" },
+      properties: { zone_id: "hannut" },
       geometry: {
         type: "Polygon",
         coordinates: [
